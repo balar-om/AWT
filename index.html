@@ -1,0 +1,1264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AWT GTU Winter 2025 — Mock Paper & Answers</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=IBM+Plex+Mono:wght@400;600&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #13131c;
+    --surface2: #1c1c2a;
+    --border: #2a2a3e;
+    --accent: #f0c040;
+    --accent2: #e05a5a;
+    --accent3: #5aafe0;
+    --accent4: #7de0a0;
+    --text: #e8e8f0;
+    --muted: #8888aa;
+    --mark-bg: rgba(240,192,64,0.12);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
+
+  /* ---- NOISE TEXTURE OVERLAY ---- */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none; z-index: 0; opacity: 0.5;
+  }
+
+  /* ---- HERO ---- */
+  .hero {
+    position: relative;
+    min-height: 100vh;
+    display: flex; flex-direction: column; justify-content: center; align-items: center;
+    text-align: center; padding: 60px 20px;
+    overflow: hidden;
+  }
+
+  .hero-glow {
+    position: absolute;
+    width: 700px; height: 700px;
+    background: radial-gradient(circle, rgba(240,192,64,0.15) 0%, transparent 70%);
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    animation: pulse 4s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%,100% { opacity: 0.7; transform: translate(-50%,-50%) scale(1); }
+    50% { opacity: 1; transform: translate(-50%,-50%) scale(1.08); }
+  }
+
+  .badge {
+    display: inline-block;
+    background: var(--mark-bg);
+    border: 1px solid rgba(240,192,64,0.4);
+    color: var(--accent);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px; letter-spacing: 3px; text-transform: uppercase;
+    padding: 6px 16px; border-radius: 100px;
+    margin-bottom: 28px;
+    animation: fadeDown 0.6s ease both;
+  }
+
+  .hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.8rem, 7vw, 5.5rem);
+    font-weight: 900; line-height: 1.05;
+    letter-spacing: -1px;
+    background: linear-gradient(135deg, #fff 30%, var(--accent) 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    animation: fadeDown 0.7s ease 0.1s both;
+  }
+
+  .hero-sub {
+    font-size: 1.1rem; color: var(--muted);
+    margin-top: 16px; max-width: 600px;
+    animation: fadeDown 0.7s ease 0.2s both;
+  }
+
+  .hero-meta {
+    display: flex; gap: 24px; margin-top: 36px; flex-wrap: wrap; justify-content: center;
+    animation: fadeDown 0.7s ease 0.3s both;
+  }
+
+  .hero-meta span {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px; color: var(--muted);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 8px 18px; border-radius: 8px;
+  }
+
+  .hero-meta span strong { color: var(--accent); }
+
+  .scroll-hint {
+    position: absolute; bottom: 32px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px; color: var(--muted); letter-spacing: 2px;
+    animation: bounce 2s ease infinite;
+  }
+
+  @keyframes bounce {
+    0%,100% { transform: translateY(0); }
+    50% { transform: translateY(6px); }
+  }
+
+  @keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ---- NAV ---- */
+  nav {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(10,10,15,0.85);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 24px;
+    display: flex; align-items: center; gap: 6px;
+    overflow-x: auto;
+  }
+
+  nav a {
+    display: inline-flex; align-items: center; gap: 6px;
+    color: var(--muted); text-decoration: none;
+    font-size: 12px; font-family: 'IBM Plex Mono', monospace;
+    padding: 14px 12px; white-space: nowrap;
+    border-bottom: 2px solid transparent;
+    transition: color 0.2s, border-color 0.2s;
+  }
+
+  nav a:hover, nav a.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  nav .logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 15px; color: var(--text);
+    font-weight: 700; margin-right: 12px;
+    flex-shrink: 0; padding: 14px 0;
+    border-bottom: none;
+  }
+
+  /* ---- MAIN LAYOUT ---- */
+  .container { max-width: 900px; margin: 0 auto; padding: 60px 24px; }
+
+  /* ---- SECTION HEADERS ---- */
+  .section-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px; letter-spacing: 3px; text-transform: uppercase;
+    color: var(--accent); margin-bottom: 8px;
+  }
+
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.2rem; font-weight: 900;
+    line-height: 1.1; margin-bottom: 36px;
+  }
+
+  /* ---- INSTRUCTION BOX ---- */
+  .instructions {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--accent);
+    border-radius: 12px;
+    padding: 28px 32px; margin-bottom: 48px;
+  }
+
+  .instructions h3 {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px; letter-spacing: 2px;
+    text-transform: uppercase; color: var(--accent);
+    margin-bottom: 14px;
+  }
+
+  .instructions ul { padding-left: 20px; }
+  .instructions li { margin-bottom: 6px; color: var(--muted); }
+  .instructions li strong { color: var(--text); }
+
+  .marks-table {
+    display: grid; grid-template-columns: repeat(4,1fr); gap: 12px;
+    margin-top: 20px;
+  }
+
+  .marks-cell {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px; text-align: center;
+  }
+
+  .marks-cell .sec { font-size: 11px; color: var(--muted); font-family: 'IBM Plex Mono', monospace; }
+  .marks-cell .val { font-size: 20px; font-weight: 700; color: var(--accent); font-family: 'Playfair Display', serif; }
+
+  /* ---- QUESTION SECTIONS ---- */
+  .q-section { margin-bottom: 64px; }
+
+  .q-section-header {
+    display: flex; align-items: center; gap: 16px;
+    background: linear-gradient(90deg, var(--surface2) 0%, transparent 100%);
+    border-left: 4px solid var(--accent3);
+    padding: 18px 24px; border-radius: 0 12px 12px 0;
+    margin-bottom: 28px;
+  }
+
+  .q-section-header.sec-b { border-left-color: var(--accent2); }
+  .q-section-header.sec-c { border-left-color: var(--accent4); }
+
+  .q-section-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem; font-weight: 900;
+    color: var(--accent3); flex-shrink: 0;
+    line-height: 1;
+  }
+
+  .q-section-header.sec-b .q-section-num { color: var(--accent2); }
+  .q-section-header.sec-c .q-section-num { color: var(--accent4); }
+
+  .q-section-info h2 { font-size: 1.1rem; font-weight: 600; }
+  .q-section-info p { font-size: 12px; color: var(--muted); font-family: 'IBM Plex Mono', monospace; margin-top: 3px; }
+
+  /* ---- QUESTION CARDS ---- */
+  .q-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    margin-bottom: 20px;
+    overflow: hidden;
+    transition: border-color 0.25s;
+  }
+
+  .q-card:hover { border-color: rgba(240,192,64,0.3); }
+
+  .q-header {
+    display: flex; align-items: flex-start; gap: 16px;
+    padding: 22px 24px;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .q-num {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px; font-weight: 600;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 4px 10px; border-radius: 6px;
+    flex-shrink: 0; margin-top: 2px;
+  }
+
+  .q-text { flex: 1; font-size: 15px; font-weight: 500; line-height: 1.5; }
+
+  .q-marks {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    background: var(--mark-bg);
+    border: 1px solid rgba(240,192,64,0.25);
+    color: var(--accent);
+    padding: 4px 10px; border-radius: 6px;
+    flex-shrink: 0; margin-top: 2px;
+  }
+
+  .q-toggle {
+    width: 28px; height: 28px;
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 50%;
+    background: var(--surface2);
+    color: var(--muted);
+    flex-shrink: 0; margin-top: 0;
+    font-size: 16px;
+    transition: background 0.2s, transform 0.3s, color 0.2s;
+  }
+
+  .q-card.open .q-toggle { background: var(--mark-bg); color: var(--accent); transform: rotate(45deg); }
+
+  .q-answer {
+    display: none;
+    border-top: 1px solid var(--border);
+    padding: 28px 24px 28px 56px;
+  }
+
+  .q-card.open .q-answer { display: block; animation: slideIn 0.3s ease; }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(-8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ---- ANSWER CONTENT STYLES ---- */
+  .ans-intro {
+    color: var(--muted); font-style: italic;
+    font-size: 14px; margin-bottom: 18px;
+    padding-left: 12px; border-left: 3px solid var(--border);
+  }
+
+  .ans-body h4 {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px; letter-spacing: 1px; text-transform: uppercase;
+    color: var(--accent3); margin: 20px 0 8px;
+  }
+
+  .ans-body p { margin-bottom: 12px; color: #c8c8e0; }
+
+  .ans-body ul, .ans-body ol { padding-left: 20px; margin-bottom: 14px; }
+  .ans-body li { margin-bottom: 6px; color: #c8c8e0; }
+
+  .code-block {
+    background: #0d0d16;
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    border-radius: 10px;
+    padding: 18px 20px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px; line-height: 1.65;
+    overflow-x: auto; margin: 14px 0;
+    color: #ccd6f6;
+  }
+
+  .code-block .kw { color: #c792ea; }
+  .code-block .fn { color: #82aaff; }
+  .code-block .str { color: #c3e88d; }
+  .code-block .cmt { color: #546e7a; font-style: italic; }
+  .code-block .var { color: #f78c6c; }
+  .code-block .num { color: #f78c6c; }
+
+  .compare-table {
+    width: 100%; border-collapse: collapse;
+    margin: 16px 0; font-size: 13.5px;
+  }
+
+  .compare-table th {
+    background: var(--surface2);
+    color: var(--accent);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px; letter-spacing: 1px; text-transform: uppercase;
+    padding: 10px 14px; text-align: left;
+    border: 1px solid var(--border);
+  }
+
+  .compare-table td {
+    padding: 10px 14px;
+    border: 1px solid var(--border);
+    color: #c8c8e0;
+    vertical-align: top;
+  }
+
+  .compare-table tr:nth-child(even) td { background: rgba(255,255,255,0.02); }
+
+  .highlight-box {
+    background: rgba(90,175,224,0.08);
+    border: 1px solid rgba(90,175,224,0.25);
+    border-radius: 10px;
+    padding: 14px 18px; margin: 14px 0;
+  }
+
+  .highlight-box.warn {
+    background: rgba(224,90,90,0.08);
+    border-color: rgba(224,90,90,0.25);
+  }
+
+  .highlight-box.success {
+    background: rgba(125,224,160,0.08);
+    border-color: rgba(125,224,160,0.25);
+  }
+
+  .highlight-box p { margin: 0; font-size: 13.5px; }
+
+  .tag {
+    display: inline-block;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px; padding: 2px 8px;
+    border-radius: 4px; margin-right: 6px;
+  }
+
+  .tag-unit { background: rgba(240,192,64,0.15); color: var(--accent); }
+  .tag-imp { background: rgba(224,90,90,0.15); color: var(--accent2); }
+
+  /* ---- FOOTER ---- */
+  footer {
+    border-top: 1px solid var(--border);
+    text-align: center; padding: 40px 24px;
+    color: var(--muted);
+    font-family: 'IBM Plex Mono', monospace; font-size: 12px;
+  }
+
+  footer strong { color: var(--accent); }
+
+  /* ---- SCROLL TOP ---- */
+  #top-btn {
+    position: fixed; bottom: 28px; right: 28px;
+    width: 44px; height: 44px;
+    background: var(--accent); color: #000;
+    border: none; border-radius: 50%;
+    font-size: 18px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 4px 20px rgba(240,192,64,0.4);
+    transition: transform 0.2s;
+    z-index: 200;
+  }
+
+  #top-btn:hover { transform: scale(1.1); }
+
+  /* ---- RESPONSIVE ---- */
+  @media (max-width: 600px) {
+    .marks-table { grid-template-columns: repeat(2,1fr); }
+    .q-answer { padding-left: 24px; }
+    .q-header { flex-wrap: wrap; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-glow"></div>
+  <div class="badge">GTU Winter 2025 · BCA Sem 2</div>
+  <h1>Advanced Web<br>Technology</h1>
+  <p class="hero-sub">Mock Exam Paper — 70 Marks &nbsp;|&nbsp; Full Answers Included &nbsp;|&nbsp; Good Luck Tomorrow 🎯</p>
+  <div class="hero-meta">
+    <span>Subject: <strong>AWT (4329602)</strong></span>
+    <span>Time: <strong>2.5 Hours</strong></span>
+    <span>Total: <strong>70 Marks</strong></span>
+    <span>Units: <strong>1 – 4</strong></span>
+  </div>
+  <div class="scroll-hint">↓ SCROLL TO BEGIN</div>
+</section>
+
+<!-- NAV -->
+<nav>
+  <span class="logo">AWT ✦</span>
+  <a href="#instructions">Instructions</a>
+  <a href="#sec-a">Section A · 2M</a>
+  <a href="#sec-b">Section B · 7M</a>
+  <a href="#sec-c">Section C · 14M</a>
+</nav>
+
+<div class="container">
+
+  <!-- INSTRUCTIONS -->
+  <div id="instructions" class="instructions">
+    <h3>📋 Exam Instructions</h3>
+    <ul>
+      <li><strong>Total Marks:</strong> 70 &nbsp;|&nbsp; <strong>Duration:</strong> 2 Hours 30 Minutes</li>
+      <li>All sections are <strong>compulsory</strong>.</li>
+      <li>Figures to the right indicate marks.</li>
+      <li>Use of calculator is <strong>not permitted</strong>.</li>
+      <li>Write legibly. Code answers must include proper syntax.</li>
+    </ul>
+    <div class="marks-table">
+      <div class="marks-cell"><div class="sec">Section A</div><div class="val">2M × 5</div></div>
+      <div class="marks-cell"><div class="sec">Section B</div><div class="val">7M × 4</div></div>
+      <div class="marks-cell"><div class="sec">Section C</div><div class="val">14M × 2</div></div>
+      <div class="marks-cell"><div class="sec">Total</div><div class="val">70 M</div></div>
+    </div>
+  </div>
+
+  <!-- ===================== SECTION A ===================== -->
+  <section id="sec-a" class="q-section">
+    <div class="section-label">Section A</div>
+    <div class="section-title">Short Answer Questions</div>
+
+    <div class="q-section-header">
+      <div class="q-section-num">A</div>
+      <div class="q-section-info">
+        <h2>Attempt ANY FIVE questions &nbsp;(2 marks each = 10 marks)</h2>
+        <p>UNITS 1–4 · Short conceptual / definition answers expected</p>
+      </div>
+    </div>
+
+    <!-- Q A1 -->
+    <div class="q-card" id="qa1">
+      <div class="q-header" onclick="toggle('qa1')">
+        <span class="q-num">A1</span>
+        <span class="q-text">What is the difference between <code>echo</code> and <code>print</code> in PHP?</span>
+        <span class="q-marks">2M</span>
+        <span class="q-toggle">+</span>
+      </div>
+      <div class="q-answer">
+        <div class="ans-body">
+          <table class="compare-table">
+            <tr><th>echo</th><th>print</th></tr>
+            <tr><td>Not a function — it's a language construct</td><td>Also a language construct, but behaves like a function</td></tr>
+            <tr><td>Can output multiple comma-separated strings: <code>echo "a","b";</code></td><td>Accepts only one argument</td></tr>
+            <tr><td>Returns <strong>no value</strong> (void)</td><td>Always returns <strong>1</strong>, so it can be used in expressions</td></tr>
+            <tr><td>Slightly faster (no return value overhead)</td><td>Marginally slower</td></tr>
+          </table>
+          <div class="code-block"><span class="kw">echo</span> <span class="str">"Hello"</span>, <span class="str">" World"</span>;  <span class="cmt">// valid</span>
+<span class="kw">print</span> <span class="str">"Hello World"</span>;       <span class="cmt">// valid, returns 1</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Q A2 -->
+    <div class="q-card" id="qa2">
+      <div class="q-header" onclick="toggle('qa2')">
+        <span class="q-num">A2</span>
+        <span class="q-text">What is a Cookie in PHP? How is it created?</span>
+        <span class="q-marks">2M</span>
+        <span class="q-toggle">+</span>
+      </div>
+      <div class="q-answer">
+        <div class="ans-body">
+          <p>A <strong>cookie</strong> is a small piece of data (text file) stored on the <strong>client's browser</strong> by the web server. It is used to remember user information across multiple HTTP requests (e.g., login status, preferences).</p>
+          <p><strong>Created using:</strong> <code>setcookie(name, value, expiry, path)</code> — must be called <em>before</em> any HTML output.</p>
+          <div class="code-block"><span class="fn">setcookie</span>(<span class="str">"user"</span>, <span class="str">"John"</span>, <span class="fn">time</span>()+<span class="num">3600</span>, <span class="str">"/"</span>);
+<span class="cmt">// Access it:</span>
+<span class="kw">echo</span> <span class="var">$_COOKIE</span>[<span class="str">"user"</span>];  <span class="cmt">// John</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Q A3 -->
+    <div class="q-card" id="qa3">
+      <div class="q-header" onclick="toggle('qa3')">
+        <span class="q-num">A3</span>
+        <span class="q-text">Define a Session in PHP. Write the function used to start a session.</span>
+        <span class="q-marks">2M</span>
+        <span class="q-toggle">+</span>
+      </div>
+      <div class="q-answer">
+        <div class="ans-body">
+          <p>A <strong>session</strong> is a server-side mechanism to store user data across multiple pages. Unlike cookies, actual data is stored on the <strong>server</strong>; only a unique <strong>Session ID</strong> is sent to the browser (usually via a cookie named <code>PHPSESSID</code>).</p>
+          <div class="code-block"><span class="fn">session_start</span>();  <span class="cmt">// Must be FIRST line, before any HTML</span>
+<span class="var">$_SESSION</span>[<span class="str">"username"</span>] = <span class="str">"Alice"</span>;
+<span class="kw">echo</span> <span class="var">$_SESSION</span>[<span class="str">"username"</span>];  <span class="cmt">// Alice</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Q A4 -->
+    <div class="q-card" id="qa4">
+      <div class="q-header" onclick="toggle('qa4')">
+        <span class="q-num">A4</span>
+        <span class="q-text">What is the difference between GET and POST methods in PHP?</span>
+        <span class="q-marks">2M</span>
+        <span class="q-toggle">+</span>
+      </div>
+      <div class="q-answer">
+        <div class="ans-body">
+          <table class="compare-table">
+            <tr><th>GET</th><th>POST</th></tr>
+            <tr><td>Data sent in URL (query string)</td><td>Data sent in HTTP request body</td></tr>
+            <tr><td>Visible to user — less secure</td><td>Not visible in URL — more secure</td></tr>
+            <tr><td>Limited data size (~2KB)</td><td>No size limit (practical)</td></tr>
+            <tr><td>Can be bookmarked</td><td>Cannot be bookmarked</td></tr>
+            <tr><td>Accessed via <code>$_GET</code></td><td>Accessed via <code>$_POST</code></td></tr>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Q A5 -->
+    <div class="q-card" id="qa5">
+      <div class="q-header" onclick="toggle('qa5')">
+        <span class="q-num">A5</span>
+        <span class="q-text">What is jQuery? State two advantages of using jQuery.</span>
+        <span class="q-marks">2M</span>
+        <span class="q-toggle">+</span>
+      </div>
+      <div class="q-answer">
+        <div class="ans-body">
+          <p><strong>jQuery</strong> is a fast, lightweight, open-source <strong>JavaScript library</strong> that simplifies HTML DOM manipulation, event handling, CSS animation, and AJAX interactions.</p>
+          <p>Include with: <code>&lt;script src="https://code.jquery.com/jquery-3.6.0.min.js"&gt;&lt;/script&gt;</code></p>
+          <h4>Two advantages</h4>
+          <ul>
+            <li><strong>Write less, do more</strong> — complex JS tasks done in fewer lines.</li>
+            <li><strong>Cross-browser compatible</strong> — works consistently across all major browsers.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Q A6 -->
+    <div class="q-card" id="qa6">
+      <div class="q-header" onclick="toggle('qa6')">
+        <span class="q-num">A6</span>
+        <span class="q-text">What is variable scope in PHP? Differentiate local and global scope.</span>
+        <span class="q-marks">2M</span>
+        <span class="q-toggle">+</span>
+      </div>
+      <div class="q-answer">
+        <div class="ans-body">
+          <p><strong>Variable scope</strong> refers to the region of code where a variable can be accessed.</p>
+          <table class="compare-table">
+            <tr><th>Local Scope</th><th>Global Scope</th></tr>
+            <tr><td>Variable declared <strong>inside</strong> a function</td><td>Variable declared <strong>outside</strong> all functions</td></tr>
+            <tr><td>Accessible only within that function</td><td>Accessible throughout the script</td></tr>
+            <tr><td>Destroyed when function exits</td><td>Persists for the entire script</td></tr>
+          </table>
+          <div class="code-block"><span class="var">$globalVar</span> = <span class="str">"I am global"</span>;
+<span class="kw">function</span> <span class="fn">test</span>() {
+  <span class="kw">global</span> <span class="var">$globalVar</span>;  <span class="cmt">// must use 'global' keyword to access</span>
+  <span class="kw">echo</span> <span class="var">$globalVar</span>;
+}</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Q A7 -->
+    <div class="q-card" id="qa7">
+      <div class="q-header" onclick="toggle('qa7')">
+        <span class="q-num">A7</span>
+        <span class="q-text">Define AJAX. What is its main advantage?</span>
+        <span class="q-marks">2M</span>
+        <span class="q-toggle">+</span>
+      </div>
+      <div class="q-answer">
+        <div class="ans-body">
+          <p><strong>AJAX</strong> (Asynchronous JavaScript And XML) is a technique that allows a web page to send and receive data from a server <strong>in the background without refreshing the entire page</strong>.</p>
+          <p><strong>Main advantage:</strong> Provides a faster, more responsive user experience — only the necessary part of the page is updated, not the full page.</p>
+          <div class="code-block"><span class="var">$</span>.<span class="fn">ajax</span>({
+  url: <span class="str">"data.php"</span>,
+  method: <span class="str">"GET"</span>,
+  <span class="fn">success</span>: <span class="kw">function</span>(response) {
+    <span class="var">$</span>(<span class="str">"#result"</span>).<span class="fn">html</span>(response);
+  }
+});</div>
+        </div>
+      </div>
+    </div>
+
+  </section><!-- /SEC A -->
+
+
+  <!-- ===================== SECTION B ===================== -->
+  <section id="sec-b" class="q-section">
+    <div class="section-label">Section B</div>
+    <div class="section-title">Medium Answer Questions</div>
+
+    <div class="q-section-header sec-b">
+      <div class="q-section-num">B</div>
+      <div class="q-section-info">
+        <h2>Attempt ANY FOUR questions &nbsp;(7 marks each = 28 marks)</h2>
+        <p>UNITS 1–4 · Detailed explanation + code examples required</p>
+      </div>
+    </div>
+
+    <!-- Q B1 -->
+    <div class="q-card" id="qb1">
+      <div class="q-header" onclick="toggle('qb1')">
+        <span class="q-num">B1</span>
+        <span class="q-text">Explain any five PHP string functions with syntax and code examples. <span class="tag tag-unit">Unit 1</span><span class="tag tag-imp">Important</span></span>
+        <span class="q-marks">7M</span>
+        <span class="q-toggle">+</span>
+      </div>
+      <div class="q-answer">
+        <div class="ans-body">
+          <h4>1. strlen() — String Length</h4>
+          <p>Returns the number of characters in a string.</p>
+          <div class="code-block"><span class="kw">echo</span> <span class="fn">strlen</span>(<span class="str">"Hello"</span>);  <span class="cmt">// Output: 5</span></div>
+
+          <h4>2. strpos() — Find Position</h4>
+          <p>Returns the position (index) of the first occurrence of a substring. Returns <code>false</code> if not found.</p>
+          <div class="code-block"><span class="kw">echo</span> <span class="fn">strpos</span>(<span class="str">"Hello World"</span>, <span class="str">"World"</span>);  <span class="cmt">// Output: 6</span></div>
+
+          <h4>3. substr() — Extract Substring</h4>
+          <p>Returns a portion of a string starting at a given position.</p>
+          <div class="code-block"><span class="kw">echo</span> <span class="fn">substr</span>(<span class="str">"Hello World"</span>, <span class="num">6</span>, <span class="num">5</span>);  <span class="cmt">// Output: World</span></div>
+
+          <h4>4. str_replace() — Replace Text</h4>
+          <p>Replaces all occurrences of a search string with a replacement.</p>
+          <div class="code-block"><span class="kw">echo</span> <span class="fn">str_replace</span>(<span class="str">"World"</span>, <span class="str">"PHP"</span>, <span class="str">"Hello World"</span>);  <span class="cmt">// Hello PHP</span></div>
+
+          <h4>5. trim() — Remove Whitespace</h4>
+          <p>Strips whitespace (or specified characters) from the beginning and end of a string.</p>
+          <div class="code-block"><span class="var">$str</span> = <span class="str">"  Hello  "</span>;
+<span class="kw">echo</span> <span class="fn">trim</span>(<span class="var">$str</span>);  <span class="cmt">// Output: "Hello"</span></div>
+
+          <div class="highlight-box success">
+            <p><strong>Bonus to mention:</strong> <code>strtoupper()</code>, <code>strtolower()</code>, <code>str_word_count()</code> for extra marks.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Q B2 -->
+    <div class="q-card" id="qb2">
+      <div class="q-header" onclick="toggle('qb2')">
+        <span class="q-num">B2</span>
+        <span class="q-text">Explain how to create, read, modify and delete Cookies in PHP with examples. <span class="tag tag-unit">Unit 3</span><span class="tag tag-imp">Important</span></span>
+        <span class="q-marks">7M</span>
+        <span class="q-toggle">+</span>
+      </div>
+      <div class="q-answer">
+        <div class="ans-body">
+          <p class="ans-intro">Cookies are small data files stored on the client browser. PHP manages them through <code>setcookie()</code> and <code>$_COOKIE</code>.</p>
+
+          <h4>1. Creating a Cookie</h4>
+          <div class="code-block"><span class="var">$expire</span> = <span class="fn">time</span>() + (<span class="num">86400</span> * <span class="num">30</span>); <span class="cmt">// 30 days</span>
+<span class="fn">setcookie</span>(<span class="str">"user"</span>, <span class="str">"John Doe"</span>, <span class="var">$expire</span>, <span class="str">"/"</span>);</div>
+
+          <h4>2. Reading a Cookie</h4>
+          <div class="code-block"><span class="kw">if</span>(<span class="fn">isset</span>(<span class="var">$_COOKIE</span>[<span class="str">'user'</span>])) {
+    <span class="kw">echo</span> <span class="str">"Welcome, "</span> . <span class="fn">htmlspecialchars</span>(<span class="var">$_COOKIE</span>[<span class="str">'user'</span>]);
+} <span class="kw">else</span> {
+    <span class="kw">echo</span> <span class="str">"Cookie not set."</span>;
+}</div>
+
+          <h4>3. Modifying a Cookie</h4>
+          <p>Call <code>setcookie()</code> again with the same name but new value. The browser overwrites the old one.</p>
+          <div class="code-block"><span class="fn">setcookie</span>(<span class="str">"user"</span>, <span class="str">"Jane Doe"</span>, <span class="fn">time</span>()+<span class="num">3600</span>, <span class="str">"/"</span>);</div>
+
+          <h4>4. Deleting a Cookie</h4>
+          <p>Set the expiry time to a past timestamp.</p>
+          <div class="code-block"><span class="fn">setcookie</span>(<span class="str">"user"</span>, <span class="str">""</span>, <span class="fn">time</span>() - <span class="num">3600</span>, <span class="str">"/"</span>);</div>
+
+          <h4>setcookie() Parameters</h4>
+          <table class="compare-table">
+            <tr><th>Parameter</th><th>Description</th></tr>
+            <tr><td>name</td><td>Cookie name (required)</td></tr>
+            <tr><td>value</td><td>Cookie value (required)</td></tr>
+            <tr><td>expire</td><td>Unix timestamp for expiry</td></tr>
+            <tr><td>path</td><td>"/" = available entire site</td></tr>
+            <tr><td>secure</td><td>Only over HTTPS if true</td></tr>
+            <tr><td>httponly</td><td>Blocks JS access if true (XSS protection)</td></tr>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Q B3 -->
+    <div class="q-card" id="qb3">
+      <div class="q-header" onclick="toggle('qb3')">
+        <span class="q-num">B3</span>
+        <span class="q-text">Explain file handling in PHP: fopen(), fwrite(), fread(), fclose(), and unlink() with examples. <span class="tag tag-unit">Unit 3</span><span class="tag tag-imp">Important</span></span>
+        <span class="q-marks">7M</span>
+        <span class="q-toggle">+</span>
+      </div>
+      <div class="q-answer">
+        <div class="ans-body">
+          <h4>1. fopen() — Open a File</h4>
+          <p>Opens a file and returns a file pointer. Common modes:</p>
+          <table class="compare-table">
+            <tr><th>Mode</th><th>Meaning</th></tr>
+            <tr><td>"r"</td><td>Read only (file must exist)</td></tr>
+            <tr><td>"w"</td><td>Write only (creates/truncates file)</td></tr>
+            <tr><td>"a"</td><td>Append (write at end of file)</td></tr>
+            <tr><td>"x"</td><td>Create new file for write only</td></tr>
+          </table>
+
+          <h4>2. fwrite() — Write to File</h4>
+          <div class="code-block"><span class="var">$handle</span> = <span class="fn">fopen</span>(<span class="str">"test.txt"</span>, <span class="str">"w"</span>);
+<span class="fn">fwrite</span>(<span class="var">$handle</span>, <span class="str">"Hello, PHP!\n"</span>);
+<span class="fn">fclose</span>(<span class="var">$handle</span>);</div>
+
+          <h4>3. fread() — Read from File</h4>
+          <div class="code-block"><span class="var">$handle</span> = <span class="fn">fopen</span>(<span class="str">"test.txt"</span>, <span class="str">"r"</span>);
+<span class="var">$content</span> = <span class="fn">fread</span>(<span class="var">$handle</span>, <span class="fn">filesize</span>(<span class="str">"test.txt"</span>));
+<span class="kw">echo</span> <span class="var">$content</span>;
+<span class="fn">fclose</span>(<span class="var">$handle</span>);</div>
+
+          <h4>4. fclose() — Close File</h4>
+          <p>Frees system resources and flushes the buffer. <strong>Always close a file after use.</strong></p>
+          <div class="code-block"><span class="fn">fclose</span>(<span class="var">$handle</span>);</div>
+
+          <h4>5. unlink() — Delete a File</h4>
+          <div class="code-block"><span class="kw">if</span>(<span class="fn">file_exists</span>(<span class="str">"test.txt"</span>)) {
+    <span class="fn">unlink</span>(<span class="str">"test.txt"</span>);
+    <span class="kw">echo</span> <span class="str">"File deleted."</span>;
+}</div>
+          <div class="highlight-box">
+            <p><strong>File Locking (Bonus):</strong> Use <code>flock($handle, LOCK_EX)</code> before writing to prevent corruption in multi-user scenarios. Release with <code>flock($handle, LOCK_UN)</code>.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Q B4 -->
+    <div class="q-card" id="qb4">
+      <div class="q-header" onclick="toggle('qb4')">
+        <span class="q-num">B4</span>
+        <span class="q-text">Explain different jQuery selectors (ID, Class, Element) and any four jQuery DOM manipulation methods. <span class="tag tag-unit">Unit 4</span><span class="tag tag-imp">Important</span></span>
+        <span class="q-marks">7M</span>
+        <span class="q-toggle">+</span>
+      </div>
+      <div class="q-answer">
+        <div class="ans-body">
+          <h4>jQuery Selectors</h4>
+          <table class="compare-table">
+            <tr><th>Selector Type</th><th>Syntax</th><th>Example</th></tr>
+            <tr><td>Element</td><td><code>$("tag")</code></td><td><code>$("p")</code> — selects all &lt;p&gt;</td></tr>
+            <tr><td>ID</td><td><code>$("#id")</code></td><td><code>$("#header")</code> — selects element with id="header"</td></tr>
+            <tr><td>Class</td><td><code>$(".class")</code></td><td><code>$(".menu")</code> — selects all with class="menu"</td></tr>
+            <tr><td>Universal</td><td><code>$("*")</code></td><td>Selects all elements</td></tr>
+            <tr><td>Multiple</td><td><code>$("h1,h2,p")</code></td><td>Selects h1, h2, p elements</td></tr>
+          </table>
+
+          <h4>Four jQuery DOM Manipulation Methods</h4>
+
+          <p><strong>1. html()</strong> — Gets or sets HTML content of an element</p>
+          <div class="code-block"><span class="var">$</span>(<span class="str">"#box"</span>).<span class="fn">html</span>(<span class="str">"&lt;b&gt;New Content&lt;/b&gt;"</span>);</div>
+
+          <p><strong>2. text()</strong> — Gets or sets plain text content</p>
+          <div class="code-block"><span class="var">$</span>(<span class="str">"p"</span>).<span class="fn">text</span>(<span class="str">"Hello World"</span>);</div>
+
+          <p><strong>3. val()</strong> — Gets or sets value of form elements</p>
+          <div class="code-block"><span class="kw">var</span> name = <span class="var">$</span>(<span class="str">"#name"</span>).<span class="fn">val</span>();</div>
+
+          <p><strong>4. css()</strong> — Gets or sets CSS properties</p>
+          <div class="code-block"><span class="var">$</span>(<span class="str">"p"</span>).<span class="fn">css</span>(<span class="str">"color"</span>, <span class="str">"red"</span>);</div>
+
+          <div class="highlight-box success">
+            <p><strong>Also important:</strong> <code>addClass()</code>, <code>removeClass()</code>, <code>append()</code>, <code>remove()</code> — mention these for full marks.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Q B5 -->
+    <div class="q-card" id="qb5">
+      <div class="q-header" onclick="toggle('qb5')">
+        <span class="q-num">B5</span>
+        <span class="q-text">Explain session creation, accessing session variables, and destroying a session in PHP. <span class="tag tag-unit">Unit 3</span><span class="tag tag-imp">Important</span></span>
+        <span class="q-marks">7M</span>
+        <span class="q-toggle">+</span>
+      </div>
+      <div class="q-answer">
+        <div class="ans-body">
+          <p class="ans-intro">Sessions allow storing user data on the server across multiple page requests, identified by a unique Session ID.</p>
+
+          <h4>1. Starting a Session</h4>
+          <p>Must be called at the very top of the file, before any HTML output.</p>
+          <div class="code-block"><span class="fn">session_start</span>();</div>
+
+          <h4>2. Storing Session Variables</h4>
+          <div class="code-block"><span class="fn">session_start</span>();
+<span class="var">$_SESSION</span>[<span class="str">"username"</span>] = <span class="str">"john_doe"</span>;
+<span class="var">$_SESSION</span>[<span class="str">"role"</span>] = <span class="str">"admin"</span>;
+<span class="kw">echo</span> <span class="str">"Session created!"</span>;</div>
+
+          <h4>3. Accessing Session Variables (on another page)</h4>
+          <div class="code-block"><span class="fn">session_start</span>();
+<span class="kw">if</span>(<span class="fn">isset</span>(<span class="var">$_SESSION</span>[<span class="str">"username"</span>])) {
+    <span class="kw">echo</span> <span class="str">"Welcome, "</span> . <span class="var">$_SESSION</span>[<span class="str">"username"</span>];
+} <span class="kw">else</span> {
+    <span class="kw">echo</span> <span class="str">"Please login."</span>;
+}</div>
+
+          <h4>4. Deleting Specific Session Variable</h4>
+          <div class="code-block"><span class="fn">unset</span>(<span class="var">$_SESSION</span>[<span class="str">"username"</span>]);</div>
+
+          <h4>5. Destroying Entire Session (Logout)</h4>
+          <div class="code-block"><span class="fn">session_start</span>();
+<span class="fn">session_unset</span>();   <span class="cmt">// Remove all session variables</span>
+<span class="fn">session_destroy</span>(); <span class="cmt">// Destroy session on server</span>
+<span class="kw">echo</span> <span class="str">"Logged out successfully."</span>;</div>
+
+          <div class="highlight-box warn">
+            <p><strong>Key rule:</strong> <code>session_start()</code> must appear on <em>every page</em> that uses session data.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Q B6 -->
+    <div class="q-card" id="qb6">
+      <div class="q-header" onclick="toggle('qb6')">
+        <span class="q-num">B6</span>
+        <span class="q-text">Write a note on AJAX. Explain the <code>$.ajax()</code> method with example. <span class="tag tag-unit">Unit 4</span><span class="tag tag-imp">Important</span></span>
+        <span class="q-marks">7M</span>
+        <span class="q-toggle">+</span>
+      </div>
+      <div class="q-answer">
+        <div class="ans-body">
+          <h4>What is AJAX?</h4>
+          <p><strong>AJAX</strong> = Asynchronous JavaScript And XML. It allows web pages to communicate with a server in the background and update parts of the page <strong>without a full page reload</strong>.</p>
+
+          <h4>Advantages of AJAX</h4>
+          <ul>
+            <li>Faster user experience — no full page reload</li>
+            <li>Reduces server load (sends/receives only required data)</li>
+            <li>Asynchronous — user can interact with page while request is in progress</li>
+            <li>Supports JSON, XML, HTML as response types</li>
+          </ul>
+
+          <h4>$.ajax() Method — Full Syntax</h4>
+          <div class="code-block"><span class="var">$</span>.<span class="fn">ajax</span>({
+  url: <span class="str">"fetch_data.php"</span>,      <span class="cmt">// Server script URL</span>
+  type: <span class="str">"POST"</span>,               <span class="cmt">// HTTP method</span>
+  data: { name: <span class="str">"Alice"</span> },   <span class="cmt">// Data to send</span>
+  dataType: <span class="str">"json"</span>,           <span class="cmt">// Expected response type</span>
+  <span class="fn">success</span>: <span class="kw">function</span>(response) {
+    <span class="var">$</span>(<span class="str">"#output"</span>).<span class="fn">html</span>(response.message);
+  },
+  <span class="fn">error</span>: <span class="kw">function</span>(xhr, status, error) {
+    <span class="fn">alert</span>(<span class="str">"Error: "</span> + error);
+  }
+});</div>
+
+          <h4>$.get() and $.post() Shortcuts</h4>
+          <div class="code-block"><span class="cmt">// GET shortcut</span>
+<span class="var">$</span>.<span class="fn">get</span>(<span class="str">"data.php"</span>, <span class="kw">function</span>(result) {
+  <span class="var">$</span>(<span class="str">"#div"</span>).<span class="fn">html</span>(result);
+});
+
+<span class="cmt">// POST shortcut</span>
+<span class="var">$</span>.<span class="fn">post</span>(<span class="str">"save.php"</span>, {name: <span class="str">"Bob"</span>}, <span class="kw">function</span>(result) {
+  <span class="fn">alert</span>(result);
+});</div>
+        </div>
+      </div>
+    </div>
+
+  </section><!-- /SEC B -->
+
+
+  <!-- ===================== SECTION C ===================== -->
+  <section id="sec-c" class="q-section">
+    <div class="section-label">Section C</div>
+    <div class="section-title">Long Answer Questions</div>
+
+    <div class="q-section-header sec-c">
+      <div class="q-section-num">C</div>
+      <div class="q-section-info">
+        <h2>Attempt ANY TWO questions &nbsp;(14 marks each = 28 marks)</h2>
+        <p>UNITS 1–4 · Detailed theory + full code programs required</p>
+      </div>
+    </div>
+
+    <!-- Q C1 -->
+    <div class="q-card" id="qc1">
+      <div class="q-header" onclick="toggle('qc1')">
+        <span class="q-num">C1</span>
+        <span class="q-text">Compare Cookies and Sessions in detail. Write a PHP program to create a session, store username, and display it on another page. Also explain how to destroy the session. <span class="tag tag-unit">Unit 3</span><span class="tag tag-imp">Important</span></span>
+        <span class="q-marks">14M</span>
+        <span class="q-toggle">+</span>
+      </div>
+      <div class="q-answer">
+        <div class="ans-body">
+          <h4>Cookies vs Sessions — Detailed Comparison</h4>
+          <table class="compare-table">
+            <tr><th>Feature</th><th>Cookies</th><th>Sessions</th></tr>
+            <tr><td>Storage</td><td>Client side (browser)</td><td>Server side</td></tr>
+            <tr><td>Security</td><td>Less secure (visible, editable)</td><td>More secure (data on server)</td></tr>
+            <tr><td>Data Limit</td><td>~4 KB per cookie</td><td>Limited by server RAM/storage</td></tr>
+            <tr><td>Data Types</td><td>Strings only</td><td>Arrays, objects, complex data</td></tr>
+            <tr><td>Lifetime</td><td>Set explicitly via timestamp</td><td>Browser close or session timeout</td></tr>
+            <tr><td>User Control</td><td>User can disable/delete</td><td>Cannot be disabled by user</td></tr>
+            <tr><td>Create</td><td><code>setcookie()</code></td><td><code>session_start()</code></td></tr>
+            <tr><td>Access</td><td><code>$_COOKIE[]</code></td><td><code>$_SESSION[]</code></td></tr>
+            <tr><td>Use Case</td><td>Preferences, "Remember Me"</td><td>Login, cart, sensitive data</td></tr>
+          </table>
+
+          <h4>PHP Program — Page 1: login.php (Create Session)</h4>
+          <div class="code-block"><span class="cmt">&lt;?php</span>
+<span class="fn">session_start</span>();
+
+<span class="kw">if</span>(<span class="fn">isset</span>(<span class="var">$_POST</span>[<span class="str">'username'</span>])) {
+    <span class="var">$_SESSION</span>[<span class="str">'username'</span>] = <span class="fn">htmlspecialchars</span>(<span class="var">$_POST</span>[<span class="str">'username'</span>]);
+    <span class="fn">header</span>(<span class="str">"Location: welcome.php"</span>); <span class="cmt">// Redirect</span>
+    <span class="fn">exit</span>();
+}
+<span class="cmt">?&gt;</span>
+<span class="kw">&lt;!DOCTYPE html&gt;</span>
+&lt;html&gt;&lt;body&gt;
+&lt;form method=<span class="str">"post"</span>&gt;
+  &lt;input type=<span class="str">"text"</span> name=<span class="str">"username"</span> placeholder=<span class="str">"Enter Name"</span>&gt;
+  &lt;button type=<span class="str">"submit"</span>&gt;Login&lt;/button&gt;
+&lt;/form&gt;
+&lt;/body&gt;&lt;/html&gt;</div>
+
+          <h4>PHP Program — Page 2: welcome.php (Access Session)</h4>
+          <div class="code-block"><span class="cmt">&lt;?php</span>
+<span class="fn">session_start</span>();
+
+<span class="kw">if</span>(!<span class="fn">isset</span>(<span class="var">$_SESSION</span>[<span class="str">'username'</span>])) {
+    <span class="fn">header</span>(<span class="str">"Location: login.php"</span>);
+    <span class="fn">exit</span>();
+}
+
+<span class="kw">echo</span> <span class="str">"&lt;h2&gt;Welcome, "</span> . <span class="var">$_SESSION</span>[<span class="str">'username'</span>] . <span class="str">"!&lt;/h2&gt;"</span>;
+<span class="kw">echo</span> <span class="str">'&lt;a href="logout.php"&gt;Logout&lt;/a&gt;'</span>;
+<span class="cmt">?&gt;</span></div>
+
+          <h4>PHP Program — Page 3: logout.php (Destroy Session)</h4>
+          <div class="code-block"><span class="cmt">&lt;?php</span>
+<span class="fn">session_start</span>();
+<span class="fn">session_unset</span>();   <span class="cmt">// Clear all session variables</span>
+<span class="fn">session_destroy</span>(); <span class="cmt">// Destroy server-side session file</span>
+
+<span class="fn">header</span>(<span class="str">"Location: login.php"</span>);
+<span class="fn">exit</span>();
+<span class="cmt">?&gt;</span></div>
+
+          <h4>Advantages / Disadvantages Summary</h4>
+          <div class="highlight-box">
+            <p><strong>Cookies:</strong> ✅ Persist after browser close &nbsp; ❌ Less secure, can be stolen or forged</p>
+          </div>
+          <div class="highlight-box success">
+            <p><strong>Sessions:</strong> ✅ Secure, can store complex data &nbsp; ❌ Consume server memory</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Q C2 -->
+    <div class="q-card" id="qc2">
+      <div class="q-header" onclick="toggle('qc2')">
+        <span class="q-num">C2</span>
+        <span class="q-text">Explain file handling in PHP in detail — writing, reading incrementally, file locking, directory creation, and deletion with code. <span class="tag tag-unit">Unit 3</span><span class="tag tag-imp">Important</span></span>
+        <span class="q-marks">14M</span>
+        <span class="q-toggle">+</span>
+      </div>
+      <div class="q-answer">
+        <div class="ans-body">
+          <h4>Part A: Writing to a File</h4>
+          <div class="code-block"><span class="var">$handle</span> = <span class="fn">fopen</span>(<span class="str">"data.txt"</span>, <span class="str">"w"</span>); <span class="cmt">// "a" to append</span>
+<span class="fn">fwrite</span>(<span class="var">$handle</span>, <span class="str">"Student: Alice\n"</span>);
+<span class="fn">fwrite</span>(<span class="var">$handle</span>, <span class="str">"Roll: 101\n"</span>);
+<span class="fn">fclose</span>(<span class="var">$handle</span>);
+<span class="kw">echo</span> <span class="str">"Written successfully."</span>;</div>
+
+          <h4>Part B: Reading Incrementally (Line by Line)</h4>
+          <p>Efficient for large files — reads one line at a time without loading entire file into memory.</p>
+          <div class="code-block"><span class="var">$handle</span> = <span class="fn">fopen</span>(<span class="str">"data.txt"</span>, <span class="str">"r"</span>);
+<span class="kw">if</span>(<span class="var">$handle</span>) {
+    <span class="kw">while</span>((<span class="var">$line</span> = <span class="fn">fgets</span>(<span class="var">$handle</span>)) !== <span class="kw">false</span>) {
+        <span class="kw">echo</span> <span class="var">$line</span> . <span class="str">"&lt;br&gt;"</span>;
+    }
+    <span class="fn">fclose</span>(<span class="var">$handle</span>);
+}</div>
+          <p><code>fgetc()</code> reads char by char. <code>fread($h, 1024)</code> reads in 1KB chunks.</p>
+
+          <h4>Part C: File Locking</h4>
+          <table class="compare-table">
+            <tr><th>Lock Type</th><th>Constant</th><th>Use Case</th></tr>
+            <tr><td>Shared Lock</td><td>LOCK_SH</td><td>Multiple readers allowed simultaneously</td></tr>
+            <tr><td>Exclusive Lock</td><td>LOCK_EX</td><td>One writer, others must wait</td></tr>
+            <tr><td>Unlock</td><td>LOCK_UN</td><td>Release lock after operation</td></tr>
+          </table>
+          <div class="code-block"><span class="var">$handle</span> = <span class="fn">fopen</span>(<span class="str">"log.txt"</span>, <span class="str">"a"</span>);
+<span class="kw">if</span>(<span class="fn">flock</span>(<span class="var">$handle</span>, LOCK_EX)) {   <span class="cmt">// Exclusive lock</span>
+    <span class="fn">fwrite</span>(<span class="var">$handle</span>, <span class="str">"Log entry\n"</span>);
+    <span class="fn">flock</span>(<span class="var">$handle</span>, LOCK_UN);       <span class="cmt">// Release lock</span>
+}
+<span class="fn">fclose</span>(<span class="var">$handle</span>);</div>
+
+          <h4>Part D: Creating Directories</h4>
+          <div class="code-block"><span class="cmt">// Create single directory</span>
+<span class="fn">mkdir</span>(<span class="str">"uploads"</span>);
+
+<span class="cmt">// Create nested directories (recursive)</span>
+<span class="fn">mkdir</span>(<span class="str">"uploads/2026/images"</span>, <span class="num">0755</span>, <span class="kw">true</span>);</div>
+
+          <h4>Part E: Deleting Directories</h4>
+          <div class="code-block"><span class="cmt">// Delete empty directory</span>
+<span class="fn">rmdir</span>(<span class="str">"uploads"</span>);
+
+<span class="cmt">// Delete non-empty directory (recursive function)</span>
+<span class="kw">function</span> <span class="fn">deleteDir</span>(<span class="var">$dir</span>) {
+    <span class="var">$files</span> = <span class="fn">array_diff</span>(<span class="fn">scandir</span>(<span class="var">$dir</span>), [<span class="str">'.'</span>, <span class="str">'..'</span>]);
+    <span class="kw">foreach</span>(<span class="var">$files</span> <span class="kw">as</span> <span class="var">$file</span>) {
+        <span class="fn">is_dir</span>(<span class="str">"</span><span class="var">$dir</span><span class="str">/</span><span class="var">$file</span><span class="str">"</span>) ? <span class="fn">deleteDir</span>(<span class="str">"</span><span class="var">$dir</span><span class="str">/</span><span class="var">$file</span><span class="str">"</span>) : <span class="fn">unlink</span>(<span class="str">"</span><span class="var">$dir</span><span class="str">/</span><span class="var">$file</span><span class="str">"</span>);
+    }
+    <span class="kw">return</span> <span class="fn">rmdir</span>(<span class="var">$dir</span>);
+}</div>
+
+          <h4>Useful Directory Functions</h4>
+          <table class="compare-table">
+            <tr><th>Function</th><th>Purpose</th></tr>
+            <tr><td>mkdir()</td><td>Create directory</td></tr>
+            <tr><td>rmdir()</td><td>Remove empty directory</td></tr>
+            <tr><td>scandir()</td><td>List files in directory as array</td></tr>
+            <tr><td>is_dir()</td><td>Check if path is a directory</td></tr>
+            <tr><td>getcwd()</td><td>Get current working directory</td></tr>
+            <tr><td>chdir()</td><td>Change directory</td></tr>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Q C3 -->
+    <div class="q-card" id="qc3">
+      <div class="q-header" onclick="toggle('qc3')">
+        <span class="q-num">C3</span>
+        <span class="q-text">Explain jQuery event handling (click, hover), jQuery effects (hide, show, toggle, fadeIn, slideUp), and callback functions with complete examples. <span class="tag tag-unit">Unit 4</span><span class="tag tag-imp">Important</span></span>
+        <span class="q-marks">14M</span>
+        <span class="q-toggle">+</span>
+      </div>
+      <div class="q-answer">
+        <div class="ans-body">
+          <h4>$(document).ready()</h4>
+          <p>All jQuery code is wrapped in this to ensure DOM is fully loaded before execution.</p>
+          <div class="code-block"><span class="var">$</span>(<span class="fn">document</span>).<span class="fn">ready</span>(<span class="kw">function</span>() {
+  <span class="cmt">// Your jQuery code here</span>
+});
+<span class="cmt">// Shorthand:</span>
+<span class="var">$</span>(<span class="kw">function</span>() { ... });</div>
+
+          <h4>Event Handling</h4>
+          <p><strong>click()</strong> — Fires when element is clicked</p>
+          <div class="code-block"><span class="var">$</span>(<span class="str">"#btn"</span>).<span class="fn">click</span>(<span class="kw">function</span>() {
+  <span class="fn">alert</span>(<span class="str">"Button Clicked!"</span>);
+  <span class="var">$</span>(<span class="str">"#box"</span>).<span class="fn">css</span>(<span class="str">"background"</span>, <span class="str">"yellow"</span>);
+});</div>
+
+          <p><strong>hover()</strong> — Fires on mouse enter and mouse leave</p>
+          <div class="code-block"><span class="var">$</span>(<span class="str">"p"</span>).<span class="fn">hover</span>(
+  <span class="kw">function</span>() { <span class="var">$</span>(<span class="kw">this</span>).<span class="fn">css</span>(<span class="str">"color"</span>, <span class="str">"blue"</span>); },   <span class="cmt">// mouseenter</span>
+  <span class="kw">function</span>() { <span class="var">$</span>(<span class="kw">this</span>).<span class="fn">css</span>(<span class="str">"color"</span>, <span class="str">"black"</span>); }  <span class="cmt">// mouseleave</span>
+);</div>
+
+          <p><strong>Other events:</strong> <code>dblclick()</code>, <code>keypress()</code>, <code>change()</code>, <code>submit()</code>, <code>focus()</code></p>
+
+          <h4>jQuery Effects</h4>
+          <table class="compare-table">
+            <tr><th>Method</th><th>Effect</th><th>Syntax</th></tr>
+            <tr><td>hide()</td><td>Hides element</td><td><code>$("p").hide(1000)</code></td></tr>
+            <tr><td>show()</td><td>Shows element</td><td><code>$("p").show(500)</code></td></tr>
+            <tr><td>toggle()</td><td>Show/hide alternately</td><td><code>$("p").toggle()</code></td></tr>
+            <tr><td>fadeIn()</td><td>Fade in</td><td><code>$("p").fadeIn("slow")</code></td></tr>
+            <tr><td>fadeOut()</td><td>Fade out</td><td><code>$("p").fadeOut(500)</code></td></tr>
+            <tr><td>slideUp()</td><td>Slide up (hide)</td><td><code>$("div").slideUp()</code></td></tr>
+            <tr><td>slideDown()</td><td>Slide down (show)</td><td><code>$("div").slideDown()</code></td></tr>
+            <tr><td>animate()</td><td>Custom CSS animation</td><td><code>$("div").animate({left:"250px"})</code></td></tr>
+          </table>
+
+          <div class="code-block"><span class="cmt">// Complete example</span>
+<span class="var">$</span>(<span class="str">"#hideBtn"</span>).<span class="fn">click</span>(<span class="kw">function</span>() {
+  <span class="var">$</span>(<span class="str">"#content"</span>).<span class="fn">slideUp</span>(<span class="num">600</span>);  <span class="cmt">// 600ms speed</span>
+});
+
+<span class="var">$</span>(<span class="str">"#showBtn"</span>).<span class="fn">click</span>(<span class="kw">function</span>() {
+  <span class="var">$</span>(<span class="str">"#content"</span>).<span class="fn">fadeIn</span>(<span class="str">"slow"</span>);
+});
+
+<span class="var">$</span>(<span class="str">"#toggleBtn"</span>).<span class="fn">click</span>(<span class="kw">function</span>() {
+  <span class="var">$</span>(<span class="str">"#content"</span>).<span class="fn">toggle</span>();
+});</div>
+
+          <h4>Callback Functions</h4>
+          <p>A <strong>callback</strong> is a function passed as an argument to another function, executed after the first function finishes. In jQuery, it ensures code runs only after an effect completes.</p>
+          <div class="code-block"><span class="var">$</span>(<span class="str">"#box"</span>).<span class="fn">hide</span>(<span class="num">1000</span>, <span class="kw">function</span>() {
+  <span class="cmt">// This runs AFTER the hide animation completes</span>
+  <span class="fn">alert</span>(<span class="str">"Box is now hidden!"</span>);
+  <span class="var">$</span>(<span class="str">"#box"</span>).<span class="fn">show</span>(<span class="num">500</span>); <span class="cmt">// Show it again</span>
+});</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Q C4 -->
+    <div class="q-card" id="qc4">
+      <div class="q-header" onclick="toggle('qc4')">
+        <span class="q-num">C4</span>
+        <span class="q-text">Explain PHP features, data types, type juggling, and write a PHP program for an HTML form with input validation. <span class="tag tag-unit">Unit 1</span><span class="tag tag-imp">Important</span></span>
+        <span class="q-marks">14M</span>
+        <span class="q-toggle">+</span>
+      </div>
+      <div class="q-answer">
+        <div class="ans-body">
+          <h4>PHP Features</h4>
+          <ul>
+            <li><strong>Server-side scripting</strong> — executes on server, sends HTML to browser</li>
+            <li><strong>Open-source and free</strong> — no licensing cost</li>
+            <li><strong>Cross-platform</strong> — runs on Windows, Linux, macOS</li>
+            <li><strong>Loosely typed</strong> — no need to declare data types (dynamic typing)</li>
+            <li><strong>Embedded in HTML</strong> — PHP code inside <code>&lt;?php ... ?&gt;</code> tags</li>
+            <li><strong>Database support</strong> — MySQL, PostgreSQL, SQLite etc.</li>
+            <li><strong>Large standard library</strong> — 1000+ built-in functions</li>
+          </ul>
+
+          <h4>PHP Data Types</h4>
+          <table class="compare-table">
+            <tr><th>Type</th><th>Example</th><th>Description</th></tr>
+            <tr><td>Integer</td><td><code>$x = 10;</code></td><td>Whole numbers</td></tr>
+            <tr><td>Float</td><td><code>$x = 3.14;</code></td><td>Decimal numbers</td></tr>
+            <tr><td>String</td><td><code>$x = "Hello";</code></td><td>Text in quotes</td></tr>
+            <tr><td>Boolean</td><td><code>$x = true;</code></td><td>true / false</td></tr>
+            <tr><td>Array</td><td><code>$x = [1,2,3];</code></td><td>Ordered collection</td></tr>
+            <tr><td>NULL</td><td><code>$x = null;</code></td><td>No value assigned</td></tr>
+            <tr><td>Object</td><td><code>$x = new Car();</code></td><td>Instance of a class</td></tr>
+          </table>
+
+          <h4>Type Juggling (Automatic) and Type Casting (Manual)</h4>
+          <div class="code-block"><span class="cmt">// Type Juggling — PHP converts automatically</span>
+<span class="var">$x</span> = <span class="str">"5"</span> + <span class="num">3</span>;   <span class="cmt">// $x = 8 (string "5" → integer)</span>
+
+<span class="cmt">// Type Casting — Manual conversion</span>
+<span class="var">$a</span> = <span class="str">"9.5"</span>;
+<span class="var">$b</span> = (<span class="kw">int</span>)<span class="var">$a</span>;    <span class="cmt">// $b = 9</span>
+<span class="var">$c</span> = (<span class="kw">float</span>)<span class="var">$a</span>; <span class="cmt">// $c = 9.5</span>
+<span class="var">$d</span> = (<span class="kw">string</span>)<span class="num">42</span>; <span class="cmt">// $d = "42"</span></div>
+
+          <h4>HTML Form with PHP Validation</h4>
+          <div class="code-block"><span class="cmt">&lt;!DOCTYPE html&gt;</span>
+&lt;html&gt;&lt;body&gt;
+&lt;form method=<span class="str">"post"</span> action=<span class="str">"&lt;?php echo $_SERVER['PHP_SELF']; ?&gt;"</span>&gt;
+  Username: &lt;input type=<span class="str">"text"</span> name=<span class="str">"username"</span>&gt;
+  Email:    &lt;input type=<span class="str">"text"</span> name=<span class="str">"email"</span>&gt;
+  &lt;input type=<span class="str">"submit"</span> value=<span class="str">"Submit"</span>&gt;
+&lt;/form&gt;
+
+<span class="cmt">&lt;?php</span>
+<span class="kw">if</span>(<span class="var">$_SERVER</span>[<span class="str">"REQUEST_METHOD"</span>] == <span class="str">"POST"</span>) {
+  <span class="var">$username</span> = <span class="fn">trim</span>(<span class="var">$_POST</span>[<span class="str">'username'</span>]);
+  <span class="var">$email</span>    = <span class="fn">trim</span>(<span class="var">$_POST</span>[<span class="str">'email'</span>]);
+  <span class="var">$errors</span>   = [];
+
+  <span class="kw">if</span>(<span class="fn">empty</span>(<span class="var">$username</span>)) <span class="var">$errors</span>[] = <span class="str">"Username is required."</span>;
+  <span class="kw">if</span>(<span class="fn">empty</span>(<span class="var">$email</span>))    <span class="var">$errors</span>[] = <span class="str">"Email is required."</span>;
+  <span class="kw">elseif</span>(!<span class="fn">filter_var</span>(<span class="var">$email</span>, FILTER_VALIDATE_EMAIL)) {
+    <span class="var">$errors</span>[] = <span class="str">"Invalid email format."</span>;
+  }
+
+  <span class="kw">if</span>(!<span class="fn">empty</span>(<span class="var">$errors</span>)) {
+    <span class="kw">foreach</span>(<span class="var">$errors</span> <span class="kw">as</span> <span class="var">$e</span>) <span class="kw">echo</span> <span class="str">"&lt;p style='color:red'&gt;"</span>.<span class="var">$e</span>.<span class="str">"&lt;/p&gt;"</span>;
+  } <span class="kw">else</span> {
+    <span class="kw">echo</span> <span class="str">"Welcome, "</span> . <span class="fn">htmlspecialchars</span>(<span class="var">$username</span>);
+    <span class="kw">echo</span> <span class="str">" | Email: "</span> . <span class="fn">htmlspecialchars</span>(<span class="var">$email</span>);
+  }
+}
+<span class="cmt">?&gt;</span>
+&lt;/body&gt;&lt;/html&gt;</div>
+        </div>
+      </div>
+    </div>
+
+  </section><!-- /SEC C -->
+
+</div><!-- /container -->
+
+<footer>
+  <p>AWT Mock Paper — GTU BCA Sem 2 · Winter 2025 &nbsp;|&nbsp; Created with ❤️ for exam prep</p>
+  <p style="margin-top:8px;font-size:11px;">Click any question to expand the full answer &nbsp;·&nbsp; <strong>All the best for your exam tomorrow! 🚀</strong></p>
+</footer>
+
+<button id="top-btn" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+
+<script>
+  function toggle(id) {
+    const card = document.getElementById(id);
+    card.classList.toggle('open');
+  }
+
+  // Active nav link on scroll
+  const sections = document.querySelectorAll('section[id], div[id="instructions"]');
+  const navLinks = document.querySelectorAll('nav a');
+  window.addEventListener('scroll', () => {
+    let cur = '';
+    sections.forEach(s => {
+      if (window.scrollY >= s.offsetTop - 80) cur = s.id;
+    });
+    navLinks.forEach(a => {
+      a.classList.toggle('active', a.getAttribute('href') === '#' + cur);
+    });
+  });
+</script>
+</body>
+</html>
